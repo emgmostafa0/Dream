@@ -7,7 +7,7 @@ import { isAdministrativeRole } from '@/lib/auth/roles';
 export const instant = false;
 
 const modules = [
-  ['dashboard', 'لوحة المؤشرات'], ['products', 'المنتجات'], ['categories', 'الأقسام'], ['customers', 'التجار'], ['customer-approvals', 'طلبات اعتماد التجار'], ['orders', 'الطلبات'], ['payments', 'المدفوعات'], ['inventory', 'المخزون'], ['warehouses', 'المخازن'], ['branches', 'الفروع'], ['audit-logs', 'سجل التدقيق'], ['pricing', 'الأسعار'], ['brands', 'العلامات التجارية'],
+  ['dashboard', 'لوحة المؤشرات'], ['products', 'المنتجات'], ['categories', 'الأقسام'], ['customers', 'التجار'], ['customer-approvals', 'طلبات اعتماد التجار'], ['orders', 'الطلبات'], ['payments', 'المدفوعات'], ['inventory', 'المخزون'], ['warehouses', 'المخازن'], ['branches', 'الفروع'], ['audit-logs', 'سجل التدقيق'], ['pricing', 'الأسعار'], ['brands', 'العلامات التجارية'], ['employees', 'الموظفون'],
 ];
 const moduleRoles: Record<string, string[]> = {
   dashboard: ['owner', 'admin', 'sales', 'warehouse', 'finance', 'support'], products: ['owner', 'admin', 'warehouse'],
@@ -15,7 +15,7 @@ const moduleRoles: Record<string, string[]> = {
   customers: ['owner', 'admin', 'sales', 'support'], 'customer-approvals': ['owner', 'admin', 'sales'],
   orders: ['owner', 'admin', 'sales', 'finance', 'support'], payments: ['owner', 'admin', 'finance'],
   inventory: ['owner', 'admin', 'warehouse'], warehouses: ['owner', 'admin', 'warehouse'], branches: ['owner', 'admin'],
-  'audit-logs': ['owner', 'admin'],
+  'audit-logs': ['owner', 'admin'], employees: [],
 };
 
 export default async function AdminPage() {
@@ -44,7 +44,7 @@ export default async function AdminPage() {
     metrics.push({ label: 'المدفوعات', count, error: Boolean(metricError) });
   }
   const hasError = metrics.some((result) => result.error);
-  const visibleModules = modules.filter(([path]) => profile.role === 'super_admin' || moduleRoles[path].includes(profile.role));
+  const visibleModules = modules.filter(([path]) => path === 'employees' ? profile.role === 'super_admin' : moduleRoles[path].includes(profile.role));
   return <PageFrame title="إدارة DREAM" description="مؤشرات مباشرة ووحدات مرتبطة بمخطط قاعدة البيانات الحالي.">
     {hasError ? <EmptyState title="تعذر تحميل المؤشرات" detail="تعذر أحد استعلامات Supabase؛ تحقق من صلاحيات Data API وRLS." /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{metrics.map(({ label, count }) => <div key={label} className="rounded-2xl border border-stone-200 bg-white p-5"><p className="text-sm text-stone-500">{label}</p><p className="mt-3 text-3xl font-semibold">{count}</p></div>)}</div>}
     <h2 className="mb-4 mt-8 text-lg font-semibold">وحدات الإدارة</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{visibleModules.map(([path, title]) => <Link key={path} href={path === 'dashboard' ? '/admin' : `/admin/${path}`} className="rounded-2xl border border-stone-200 bg-white p-5 font-medium hover:border-[#d8bc53]">{title}<span className="mt-2 block text-xs font-normal text-stone-500">فتح بيانات الوحدة</span></Link>)}</div>

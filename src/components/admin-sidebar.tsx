@@ -10,10 +10,12 @@ import { AdminSignOutButton } from '@/components/site-chrome';
 const groups = [
   { title: 'الرئيسية', icon: LayoutDashboard, roles: ['owner', 'admin', 'sales', 'warehouse', 'finance', 'support'], items: [['لوحة الإدارة', '/admin']] },
   { title: 'إدارة المنتجات', icon: Package, roles: ['owner', 'admin', 'warehouse', 'finance'], items: [['المنتجات', '/admin/products'], ['إضافة منتج', '/admin/products/new'], ['الأقسام', '/admin/categories'], ['العلامات التجارية', '/admin/brands'], ['الأسعار', '/admin/pricing']] },
+  { title: 'واجهة المتجر', icon: Package, roles: ['owner', 'admin'], items: [['بنرات المتجر', '/admin/storefront']] },
   { title: 'إدارة المبيعات', icon: ShoppingCart, roles: ['owner', 'admin', 'sales', 'finance', 'support'], items: [['الطلبات', '/admin/orders'], ['المدفوعات', '/admin/payments']] },
   { title: 'العملاء والتجار', icon: Users, roles: ['owner', 'admin', 'sales', 'support'], items: [['العملاء', '/admin/customers'], ['طلبات اعتماد التجار', '/admin/customer-approvals']] },
   { title: 'المخازن والمخزون', icon: Warehouse, roles: ['owner', 'admin', 'warehouse'], items: [['الأرصدة المخزنية', '/admin/inventory'], ['المخازن', '/admin/warehouses'], ['الفروع', '/admin/branches']] },
   { title: 'سجل العمليات', icon: BarChart3, roles: ['owner', 'admin'], items: [['سجل العمليات', '/admin/audit-logs']] },
+  { title: 'الموظفون', icon: Users, roles: ['super_admin'], items: [['إدارة الموظفين', '/admin/employees']] },
 ] as const;
 
 export function AdminSidebar() {
@@ -37,7 +39,9 @@ export function AdminSidebar() {
           if (href === '/admin/products' || href === '/admin/products/new' || href === '/admin/inventory' || href === '/admin/warehouses') return ['owner', 'admin', 'warehouse'].includes(role ?? '');
           if (href === '/admin/branches') return ['owner', 'admin'].includes(role ?? '');
           if (href === '/admin/categories' || href === '/admin/brands') return ['owner', 'admin'].includes(role ?? '');
-          if (href === '/admin/pricing' || href === '/admin/audit-logs') return ['owner', 'admin', 'finance'].includes(role ?? '');
+          if (href === '/admin/pricing') return ['owner', 'admin', 'finance'].includes(role ?? '');
+          if (href === '/admin/audit-logs') return ['owner', 'admin'].includes(role ?? '');
+          if (href === '/admin/storefront') return ['owner', 'admin'].includes(role ?? '');
           return false;
         });
         const activeGroup = visibleItems.some(([, href]) => pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`)));

@@ -5,6 +5,9 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { saveCategory, saveProduct } from '../actions';
 import { isAdministrativeRole } from '@/lib/auth/roles';
 import { ProductBarcodeField } from '@/components/barcode-scanner';
+import { ProductImageManager } from '@/components/admin/product-image-manager';
+import { productImageUrl } from '@/lib/storefront/images';
+import Image from 'next/image';
 
 export const instant = false;
 
@@ -29,7 +32,7 @@ const pageRoles: Record<string, string[]> = {
   categories: ['owner', 'admin'], brands: ['owner', 'admin', 'warehouse'], pricing: ['owner', 'admin', 'finance'],
   customers: ['owner', 'admin', 'sales', 'support'], 'customer-approvals': ['owner', 'admin', 'sales'],
   orders: ['owner', 'admin', 'sales', 'finance', 'support'], payments: ['owner', 'admin', 'finance'],
-  'payment-reviews': ['owner', 'admin', 'finance'], inventory: ['owner', 'admin', 'warehouse'],
+  'payment-reviews': ['owner', 'admin', 'finance'], inventory: ['owner', 'admin', 'warehouse'], employees: ['super_admin'],
   warehouses: ['owner', 'admin', 'warehouse'], branches: ['owner', 'admin'], 'audit-logs': ['owner', 'admin'],
 };
 
@@ -54,9 +57,10 @@ export default async function AdminSection({ params, searchParams }: { params: P
     const productId = isNew ? undefined : segments[1];
     const validId = !productId || /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId);
     if (!validId) notFound();
-    const [{ data: product }, { data: categories }] = await Promise.all([
+    const [{ data: product }, { data: categories }, { data: images }] = await Promise.all([
       productId ? supabase.from('products').select('id,sku,barcode,name,brand,description,category_id,min_order_qty,active').eq('id', productId).maybeSingle() : Promise.resolve({ data: null }),
       supabase.from('categories').select('id,name').eq('active', true).order('name'),
+      productId ? supabase.from('product_images').select('id,storage_path,alt_text,sort_order').eq('product_id', productId).order('sort_order') : Promise.resolve({ data: [] }),
     ]);
     if (productId && !product) notFound();
     return <PageFrame title={isNew ? 'إضافة منتج' : 'تعديل المنتج'} description="يحفظ النموذج مباشرة في جدول products بعد التحقق من دور الموظف.">{feedback.error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">{feedback.error === 'validation' ? 'راجع بيانات المنتج المدخلة.' : feedback.error === 'barcode-duplicate' ? 'هذا الباركود مرتبط بالفعل بمنتج آخر.' : feedback.error === 'barcode-check' ? 'تعذر التحقق من تكرار الباركود. حاول مرة أخرى.' : 'تعذر حفظ المنتج؛ تحقق من SKU والصلاحيات والاتصال.'}</p>}<form action={saveProduct} className="grid max-w-2xl gap-4 rounded-2xl border border-stone-200 bg-white p-6">
@@ -70,7 +74,7 @@ export default async function AdminSection({ params, searchParams }: { params: P
       <label className="grid gap-2 text-sm">الحد الأدنى للطلب<input required type="number" min="1" name="min_order_qty" defaultValue={product?.min_order_qty ?? 1} className="rounded-xl border border-stone-200 px-3 py-3" /></label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={product?.active ?? false} /> نشر المنتج</label>
       <button className="rounded-full bg-[#e8c638] px-5 py-3 text-sm font-semibold">حفظ المنتج</button>
-    </form></PageFrame>;
+    </form>{product?.id && <ProductImageManager productId={product.id} initialImages={images ?? []}/>}</PageFrame>;
   }
   if (path === 'categories/new' || (segments[0] === 'categories' && segments.length === 2 && path !== 'categories/new')) {
     const isNew = path === 'categories/new';
@@ -101,5 +105,5 @@ export default async function AdminSection({ params, searchParams }: { params: P
   if (path === 'customer-approvals') query = query.in('status', ['new', 'under_review']);
   if (path === 'payment-reviews') query = query.in('status', ['pending', 'under_review']);
   const { data, error } = await query;
-  return <PageFrame title={config.title} description={`بيانات فعلية مقروءة من جدول ${config.table} في Supabase.`}>{feedback.success && <p role="status" className="mb-4 rounded-xl bg-green-50 p-4 text-sm text-green-800">تم حفظ السجل.</p>}{(path === 'products' || path === 'categories') && <div className="mb-4"><Link href={`/admin/${path}/new`} className="inline-flex rounded-full bg-[#e8c638] px-5 py-3 text-sm font-semibold">إضافة {path === 'products' ? 'منتج' : 'تصنيف'}</Link></div>}{error ? <EmptyState title="فشل استعلام قاعدة البيانات" detail={`تعذرت قراءة ${config.table}. تحقق من أعمدة الجدول ومنح Data API وسياسة RLS.`} /> : data?.length ? <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white"><table className="min-w-full text-right text-sm"><thead className="bg-stone-50 text-xs text-stone-500"><tr>{Object.keys(data[0]).map((key) => <th key={key} className="whitespace-nowrap px-4 py-3">{key}</th>)}</tr></thead><tbody>{data.map((row, index) => <tr key={String((row as unknown as Record<string, unknown>).id ?? index)} className="border-t border-stone-100">{Object.values(row).map((value, cellIndex) => <td key={cellIndex} className="max-w-64 truncate px-4 py-3">{cellIndex === 0 && (path === 'products' || path === 'categories') ? <Link href={`/admin/${path}/${String(value)}`} className="text-[#8b7010] underline">{String(value)}</Link> : value == null ? '—' : String(value)}</td>)}</tr>)}</tbody></table></div> : <EmptyState title="لا توجد سجلات" detail={`تمت قراءة ${config.table} بنجاح، ولا توجد سجلات ظاهرة لهذا الدور.`} />}</PageFrame>;
+  return <PageFrame title={config.title} description={`بيانات فعلية مقروءة من جدول ${config.table} في Supabase.`}>{feedback.success && <p role="status" className="mb-4 rounded-xl bg-green-50 p-4 text-sm text-green-800">تم حفظ السجل.</p>}{(path === 'products' || path === 'categories') && <div className="mb-4"><Link href={`/admin/${path}/new`} className="inline-flex rounded-full bg-[#e8c638] px-5 py-3 text-sm font-semibold">إضافة {path === 'products' ? 'منتج' : 'تصنيف'}</Link></div>}{error ? <EmptyState title="فشل استعلام قاعدة البيانات" detail={`تعذرت قراءة ${config.table}. تحقق من أعمدة الجدول ومنح Data API وسياسة RLS.`} /> : data?.length ? <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white"><table className="min-w-full text-right text-sm"><thead className="bg-stone-50 text-xs text-stone-500"><tr>{Object.keys(data[0]).map((key) => <th key={key} className="whitespace-nowrap px-4 py-3">{key}</th>)}</tr></thead><tbody>{data.map((row, index) => { const record = row as unknown as Record<string, unknown>; const imageUrl = typeof record.storage_path === 'string' ? productImageUrl(record.storage_path) : null; return <tr key={String(record.id ?? index)} className="border-t border-stone-100">{Object.values(record).map((value, cellIndex) => <td key={cellIndex} className="max-w-64 truncate px-4 py-3">{cellIndex === 0 && path === 'products' ? <Link href={`/admin/products/${String(value)}`} className="inline-flex items-center gap-2 text-[#8b7010] underline">{imageUrl && <Image src={imageUrl} alt="" width={36} height={36} unoptimized className="h-9 w-9 rounded object-cover"/>}{String(value)}</Link> : cellIndex === 0 && path === 'categories' ? <Link href={`/admin/categories/${String(value)}`} className="text-[#8b7010] underline">{String(value)}</Link> : value == null ? '—' : String(value)}</td>)}</tr>; })}</tbody></table></div> : <EmptyState title="لا توجد سجلات" detail={`تمت قراءة ${config.table} بنجاح، ولا توجد سجلات ظاهرة لهذا الدور.`} />}</PageFrame>;
 }

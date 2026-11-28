@@ -1,72 +1,54 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, BadgeCheck, Boxes, Building2, ChevronLeft, Headphones, PackageSearch, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Truck, UserRound, PackageSearch, Headphones } from 'lucide-react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AuthNavigation } from '@/components/auth-navigation';
-
-const quickLinks = [
-  { icon: Boxes, title: 'تشكيلة الجملة', detail: 'منتجات مختارة للتجار والموزعين', href: '/products' },
-  { icon: BadgeCheck, title: 'أسعار حسب نشاطك', detail: 'قائمة الأسعار تظهر بعد اعتماد حسابك', href: '/register' },
-  { icon: Truck, title: 'تجهيز موثوق', detail: 'متابعة واضحة من الطلب حتى التسليم', href: '/orders' },
-];
+import { productImageUrl, storefrontImageUrl } from '@/lib/storefront/images';
+import { StorefrontSearch } from '@/components/storefront-search';
+import { AddToCartButton, CartHeaderLink } from '@/components/cart';
 
 export const instant = false;
 
 export default async function Home() {
   const supabase = await createSupabaseServerClient();
-  const [{ data: categories }, { data: products }] = supabase ? await Promise.all([
-    supabase.from('categories').select('id,name,slug').eq('active', true).order('name').limit(8),
-    supabase.from('products').select('id,sku,name,brand,min_order_qty').eq('active', true).order('created_at', { ascending: false }).limit(6),
-  ]) : [{ data: null }, { data: null }];
-  return (
-    <main dir="rtl" className="min-h-screen bg-[#faf9f6] pb-20 text-[#191813] sm:pb-0">
-      <div className="bg-[#17160f] px-5 py-2 text-center text-xs text-[#f4ce43]">منصة DREAM للتجارة بالجملة · البيع للتجار والموزعين</div>
-      <header className="sticky top-0 z-20 border-b border-black/5 bg-[#faf9f6]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 lg:px-8">
-          <Link href="/" aria-label="DREAM الصفحة الرئيسية" className="flex items-center gap-3">
-            <Image src="/dream-logo.png" alt="شعار DREAM" width={76} height={60} className="h-[52px] w-[68px] object-contain" priority />
-            <span className="hidden text-[10px] leading-5 text-stone-500 sm:block">لاستيراد إكسسوارات المحمول<br/><b className="font-medium tracking-wider text-stone-800">WHOLESALE · EST. DREAM</b></span>
-          </Link>
-          <nav className="hidden items-center gap-7 text-sm text-stone-600 md:flex">
-            <Link className="text-stone-950" href="/">الرئيسية</Link><Link href="/products" className="hover:text-black">المنتجات</Link><Link href="/categories" className="hover:text-black">الأقسام</Link><Link href="/about" className="hover:text-black">عن دريم</Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <AuthNavigation />
-          </div>
+  const [{ data: categories }, { data: products }, { data: banners }] = supabase ? await Promise.all([
+    supabase.from('categories').select('id,name,slug').eq('active', true).order('name').limit(16),
+    supabase.from('products').select('id,sku,name,brand,min_order_qty,product_images(storage_path,alt_text,sort_order)').eq('active', true).order('created_at', { ascending: false }).limit(8),
+    supabase.from('storefront_banners').select('id,title,subtitle,href,storage_path,sort_order').eq('active', true).order('sort_order').limit(5),
+  ]) : [{ data: null }, { data: null }, { data: null }];
+
+  return <main dir="rtl" className="min-h-screen bg-[#f7f7f5] pb-20 text-[#191813] sm:pb-0">
+    <div className="bg-[#17160f] px-4 py-2 text-center text-xs text-[#f4ce43]">DREAM · شريكك في تجارة إكسسوارات المحمول بالجملة</div>
+    <header className="sticky top-0 z-30 border-b border-black/5 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-3 lg:flex-nowrap lg:px-7">
+        <Link href="/" aria-label="DREAM الصفحة الرئيسية" className="flex shrink-0 items-center gap-2"><Image src="/dream-logo.png" alt="شعار DREAM" width={86} height={58} className="h-[48px] w-[72px] object-contain" priority/><span className="hidden text-xs font-semibold tracking-wide text-stone-700 md:block">WHOLESALE</span></Link>
+        <Link href="/categories" className="hidden shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 md:flex"><PackageSearch className="h-4 w-4 text-[#96790f]"/><span>تصفح الأقسام</span></Link>
+        <StorefrontSearch/>
+        <div className="mr-auto flex items-center gap-1 sm:gap-2"><Link href="/account/orders" aria-label="طلباتي" className="hidden rounded-full p-2 text-stone-700 hover:bg-stone-100 sm:block"><Truck className="h-5 w-5"/></Link><CartHeaderLink/><Link href="/account" aria-label="الحساب" className="rounded-full p-2 text-stone-700 hover:bg-stone-100"><UserRound className="h-5 w-5"/></Link><AuthNavigation compact/></div>
+      </div>
+      <nav aria-label="الأقسام" className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto border-t border-stone-100 px-4 py-2 text-sm lg:px-7">{categories?.map((category) => <Link key={category.id} href={`/categories/${category.slug}`} className="shrink-0 rounded-full px-3 py-1.5 text-stone-700 hover:bg-[#f8f1cf] hover:text-stone-950">{category.name}</Link>)}<Link href="/products" className="shrink-0 rounded-full px-3 py-1.5 font-semibold text-[#80680d]">كل المنتجات <ArrowLeft className="mr-1 inline h-3.5 w-3.5"/></Link></nav>
+    </header>
+
+    {banners?.length ? <section aria-label="عروض DREAM" className="mx-auto grid max-w-[1440px] gap-3 px-4 pt-5 sm:grid-cols-2 lg:grid-cols-3 lg:px-7">{banners.map((banner) => { const src = storefrontImageUrl(banner.storage_path); return <Link key={banner.id} href={banner.href} className="group relative block aspect-[16/7] overflow-hidden rounded-2xl bg-stone-200">{src && <Image src={src} alt={banner.title} fill unoptimized sizes="(max-width: 640px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.02]"/>}<span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-10 text-white"><strong className="block text-sm">{banner.title}</strong>{banner.subtitle && <span className="mt-1 block text-xs text-white/90">{banner.subtitle}</span>}</span></Link>; })}</section> : null}
+
+    <div className="mx-auto max-w-[1440px] px-4 pt-5 lg:px-7">
+      <section className="grid overflow-hidden rounded-3xl bg-[#17160f] text-white shadow-sm lg:grid-cols-[1.2fr_.8fr]">
+        <div className="relative flex min-h-[270px] flex-col justify-center overflow-hidden p-7 sm:p-10 lg:p-14">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_28%,rgba(225,188,43,.24),transparent_42%),radial-gradient(ellipse_at_8%_95%,rgba(225,188,43,.11),transparent_45%)]"/>
+          <div className="relative"><p className="inline-flex items-center gap-2 rounded-full border border-[#e8c638]/35 bg-[#e8c638]/10 px-3 py-1.5 text-xs text-[#f2d45c]"><ShieldCheck className="h-4 w-4"/> توريد تجاري موثوق</p><h1 className="mt-5 text-3xl leading-tight font-bold sm:text-4xl">تشكيلة الجملة<br/><span className="text-[#e8c638]">لتجارة تنمو بثقة</span></h1><p className="mt-4 max-w-lg text-sm leading-7 text-stone-300">تصفح كتالوج DREAM، وسجّل نشاطك التجاري لمراجعة الحساب وإتاحة أسعار الجملة المناسبة لك.</p><div className="mt-6 flex flex-wrap gap-3"><Link href="/products" className="rounded-full bg-[#e8c638] px-5 py-3 text-sm font-bold text-[#17160f]">تسوق الكتالوج <ArrowLeft className="mr-1 inline h-4 w-4"/></Link><Link href="/register" className="rounded-full border border-white/25 px-5 py-3 text-sm">تسجيل تاجر</Link></div></div>
         </div>
-      </header>
-
-      <section className="relative isolate overflow-hidden bg-[#17160f] text-white">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_28%,rgba(225,188,43,.19),transparent_34%),radial-gradient(ellipse_at_4%_100%,rgba(225,188,43,.08),transparent_38%)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-7 px-5 py-14 md:grid-cols-[1.2fr_.8fr] md:py-20 lg:px-8 lg:py-24">
-          <div className="max-w-2xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e8c638]/30 bg-[#e8c638]/10 px-3 py-1.5 text-xs text-[#f2d45c]"><Building2 className="h-3.5 w-3.5"/> شريكك التجاري في إكسسوارات المحمول</div>
-            <h1 className="text-4xl leading-[1.35] font-semibold tracking-tight sm:text-5xl lg:text-[58px]">تجارة أوضح.<br/><span className="text-[#e8c638]">توريد يعتمد عليه.</span></h1>
-            <p className="mt-5 max-w-lg text-sm leading-7 text-stone-300 sm:text-base">منصة DREAM تجمع تشكيلة إكسسوارات المحمول وخدمات التوريد في مكان واحد، مع تجربة مصممة لتجار الجملة والموزعين.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register" className="rounded-full bg-[#e8c638] px-6 py-3 text-sm font-bold text-[#17160f] transition hover:bg-[#f1d65b]">ابدأ تسجيل نشاطك <ChevronLeft className="mr-1 inline h-4 w-4"/></Link>
-              <Link href="/products" className="rounded-full border border-white/20 px-6 py-3 text-sm text-white transition hover:bg-white/10">استكشف المنتجات</Link>
-            </div>
-            <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs text-stone-400"><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#e8c638]"/> حسابات تجارية معتمدة</span><span className="flex items-center gap-2"><PackageSearch className="h-4 w-4 text-[#e8c638]"/> كتالوج بالجملة</span></div>
-          </div>
-          <div className="relative mx-auto flex aspect-square w-full max-w-[350px] items-center justify-center rounded-[2rem] border border-[#e8c638]/15 bg-gradient-to-br from-[#252218] to-[#17160f] p-8 shadow-[0_30px_100px_rgba(0,0,0,.35)] md:max-w-[390px]">
-            <div className="absolute inset-5 rounded-[1.5rem] border border-white/5"/><div className="absolute right-9 top-8 h-20 w-20 rounded-full bg-[#e8c638]/10 blur-2xl"/>
-            <Image src="/dream-logo.png" alt="شعار DREAM الأسد الذهبي" width={520} height={340} className="relative h-auto w-full max-w-[390px] object-contain" priority />
-            <span className="absolute bottom-5 text-[10px] tracking-[.35em] text-[#d8bc53]/70">DREAM · WHOLESALE PARTNER</span>
-          </div>
-        </div>
+        <div className="relative flex min-h-[240px] items-center justify-center border-t border-white/10 p-8 lg:border-t-0 lg:border-r"><div className="absolute inset-5 rounded-[2rem] border border-[#e8c638]/15"/><Image src="/dream-logo.png" alt="شعار DREAM الذهبي" width={500} height={340} className="relative h-auto max-h-[260px] w-full max-w-[380px] object-contain" priority/><span className="absolute bottom-5 text-[10px] tracking-[.35em] text-[#d8bc53]/80">DREAM · WHOLESALE PARTNER</span></div>
       </section>
+    </div>
 
-      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
-        <div className="mb-7 flex items-end justify-between"><div><p className="text-xs font-semibold tracking-widest text-[#a58512]">تجربة مصممة لنشاطك</p><h2 className="mt-2 text-2xl font-semibold">كل احتياجات تجارتك في مسار واحد</h2></div><Link href="/about" className="hidden items-center gap-1 text-sm text-stone-500 sm:flex">تعرف على DREAM <ChevronLeft className="h-4 w-4"/></Link></div>
-        <div className="grid gap-4 md:grid-cols-3">{quickLinks.map(({icon: Icon,title,detail,href},i)=><Link href={href} key={title} className="group rounded-2xl border border-stone-200/80 bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#d8bc53]/60 hover:shadow-lg hover:shadow-stone-900/5"><div className="flex items-start justify-between"><span className="rounded-xl bg-[#f7f2df] p-3 text-[#9b7d15]"><Icon className="h-5 w-5"/></span><span className="text-xs text-stone-300">0{i+1}</span></div><h3 className="mt-5 font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-stone-500">{detail}</p><span className="mt-4 inline-flex items-center text-xs font-medium text-[#9b7d15]">اكتشف المزيد <ChevronLeft className="mr-1 h-4 w-4 transition group-hover:-translate-x-1"/></span></Link>)}</div>
-      </section>
+    {categories?.length ? <section className="mx-auto max-w-[1440px] px-4 py-8 lg:px-7"><div className="mb-4 flex items-end justify-between"><div><p className="text-xs font-semibold tracking-wider text-[#9a7a0e]">تصفح سريع</p><h2 className="mt-1 text-xl font-bold">الأقسام المتاحة</h2></div><Link href="/categories" className="text-sm text-stone-500">كل الأقسام <ArrowLeft className="mr-1 inline h-4 w-4"/></Link></div><div className="flex snap-x gap-3 overflow-x-auto pb-2">{categories.map((category) => <Link key={category.id} href={`/categories/${category.slug}`} className="flex min-w-36 snap-start flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-5 text-center text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 hover:border-[#d8bc53] hover:shadow-md"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f8f1cf] text-[#8b7010]"><PackageSearch className="h-6 w-6"/></span>{category.name}</Link>)}</div></section> : null}
 
-      <section className="border-y border-stone-200/70 bg-white"><div className="mx-auto max-w-7xl px-5 py-10 lg:px-8"><div className="flex items-end justify-between"><div><h2 className="text-xl font-semibold">كتالوج DREAM التجاري</h2><p className="mt-2 text-sm leading-6 text-stone-500">بيانات المنتجات والأقسام المنشورة في قاعدة DREAM.</p></div><Link href="/products" className="text-sm text-[#8b7010]">كل المنتجات ←</Link></div>{categories?.length ? <div className="mt-5 flex flex-wrap gap-2">{categories.map((category) => <Link key={category.id} href={`/categories/${category.slug}`} className="rounded-full border border-stone-200 px-4 py-2 text-xs hover:border-[#d8bc53]">{category.name}</Link>)}</div> : <p className="mt-5 text-sm text-stone-400">لا توجد أقسام نشطة منشورة حالياً.</p>}{products?.length ? <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{products.map((product) => <Link key={product.id} href={`/products/${product.id}`} className="rounded-2xl border border-stone-200 p-4 hover:border-[#d8bc53]"><p className="text-xs text-stone-400">SKU · {product.sku}</p><h3 className="mt-2 font-semibold">{product.name}</h3><p className="mt-2 text-xs text-stone-500">{product.brand || 'DREAM'} · الحد الأدنى {product.min_order_qty}</p></Link>)}</div> : <p className="mt-5 text-sm text-stone-400">لا توجد منتجات نشطة منشورة حالياً.</p>}<Link href="/register" className="mt-7 inline-flex items-center justify-center gap-2 rounded-full bg-[#17160f] px-5 py-3 text-sm font-medium text-white">سجل كتاجر <ArrowLeft className="h-4 w-4"/></Link></div></section>
+    <section className="border-y border-stone-200 bg-white"><div className="mx-auto max-w-[1440px] px-4 py-8 lg:px-7"><div className="mb-5 flex items-end justify-between"><div><p className="text-xs font-semibold tracking-wider text-[#9a7a0e]">من الكتالوج المنشور</p><h2 className="mt-1 text-xl font-bold">أحدث المنتجات</h2></div><Link href="/products" className="text-sm font-medium text-[#80680d]">عرض الكتالوج <ArrowLeft className="mr-1 inline h-4 w-4"/></Link></div>
+      {products?.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{products.map((product) => { const image = [...(product.product_images ?? [])].sort((a,b)=>a.sort_order-b.sort_order)[0]; const url = image ? productImageUrl(image.storage_path) : null; return <article key={product.id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg"><Link href={`/products/${product.id}`} className="relative block aspect-[4/3] bg-stone-50">{url ? <Image src={url} alt={image.alt_text || product.name} fill unoptimized sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-contain p-4"/> : <div className="flex h-full items-center justify-center text-xs text-stone-400">لا توجد صورة منشورة</div>}</Link><div className="p-4"><p className="text-[11px] text-stone-400">SKU · {product.sku}</p><Link href={`/products/${product.id}`}><h3 className="mt-2 line-clamp-2 min-h-12 font-semibold">{product.name}</h3></Link>{product.brand && <p className="mt-1 text-xs text-stone-500">{product.brand}</p>}<div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3 text-xs text-stone-500"><span>الحد الأدنى {product.min_order_qty}</span><span>السعر لحساب التاجر المعتمد</span></div><div className="mt-3 flex items-center justify-between gap-2"><Link href={`/products/${product.id}`} className="text-xs font-semibold hover:text-[#80680d]">تفاصيل المنتج</Link><AddToCartButton product={{ id: product.id, sku: product.sku, name: product.name, minOrder: product.min_order_qty }}/></div></div></article>;})}</div> : <div className="rounded-2xl border border-dashed border-stone-300 px-6 py-12 text-center"><PackageSearch className="mx-auto h-8 w-8 text-[#9a7a0e]"/><p className="mt-3 font-semibold">لا توجد منتجات نشطة منشورة حاليًا</p><p className="mt-1 text-sm text-stone-500">ستظهر المنتجات هنا بعد نشرها من لوحة DREAM.</p></div>}
+    </div></section>
 
-      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8"><div className="grid gap-6 rounded-[1.5rem] bg-[#f0ead5] p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-9"><div><p className="text-xs font-semibold tracking-widest text-[#917514]">جاهز للانضمام؟</p><h2 className="mt-2 text-2xl font-semibold">لنبدأ شراكة تجارية ناجحة</h2><p className="mt-2 max-w-xl text-sm leading-6 text-stone-600">أنشئ طلب تسجيل نشاطك التجاري، وسيتمكن فريق DREAM من مراجعته قبل إتاحة الأسعار والطلب.</p></div><Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8c638] px-6 py-3 text-sm font-bold">تسجيل تاجر <ArrowLeft className="h-4 w-4"/></Link></div></section>
+    <section className="mx-auto max-w-[1440px] px-4 py-8 lg:px-7"><div className="grid gap-3 sm:grid-cols-3"><div className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4"><ShieldCheck className="h-6 w-6 text-[#9a7a0e]"/><div><p className="text-sm font-semibold">أسعار للتجار المعتمدين</p><p className="mt-1 text-xs text-stone-500">تظهر وفق قائمة نشاطك المعتمدة</p></div></div><div className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4"><Truck className="h-6 w-6 text-[#9a7a0e]"/><div><p className="text-sm font-semibold">طلبات جملة منظمة</p><p className="mt-1 text-xs text-stone-500">تابع طلبات نشاطك من حسابك</p></div></div><div className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4"><Headphones className="h-6 w-6 text-[#9a7a0e]"/><div><p className="text-sm font-semibold">فريق DREAM معك</p><p className="mt-1 text-xs text-stone-500">للاستفسارات والتسجيل التجاري</p></div></div></div></section>
 
-      <footer className="bg-[#17160f] text-stone-300"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8"><div><Image src="/dream-logo.png" alt="DREAM" width={110} height={70} className="h-16 w-24 object-contain"/><p className="mt-3 text-xs leading-6 text-stone-400">دريم لاستيراد إكسسوارات المحمول<br/>توريد بالجملة للتجار والموزعين.</p></div><div><h3 className="text-sm font-semibold text-white">تسوق</h3><div className="mt-4 grid gap-3 text-xs text-stone-400"><Link href="/products">جميع المنتجات</Link><Link href="/categories">الأقسام</Link><Link href="/offers">العروض التجارية</Link></div></div><div><h3 className="text-sm font-semibold text-white">خدمة العملاء</h3><div className="mt-4 grid gap-3 text-xs text-stone-400"><Link href="/contact">اتصل بنا</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/wholesale-policy">سياسة البيع بالجملة</Link></div></div><div><h3 className="flex items-center gap-2 text-sm font-semibold text-white"><Headphones className="h-4 w-4 text-[#e8c638]"/> حساب التاجر</h3><p className="mt-3 text-xs leading-6 text-stone-400">تحتاج إلى مساعدة في التسجيل أو متابعة طلبك؟ تواصل مع فريق DREAM.</p><Link href="/account" className="mt-3 inline-flex text-xs text-[#e8c638]">دخول التجار <ArrowLeft className="mr-1 h-4 w-4"/></Link></div></div><div className="border-t border-white/10 px-5 py-4 text-center text-[10px] text-stone-500">© 2026 DREAM Mobile Accessories Import. جميع الحقوق محفوظة.</div></footer>
-    </main>
-  );
+    <footer className="bg-[#17160f] text-stone-300"><div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-9 sm:grid-cols-2 lg:grid-cols-4 lg:px-7"><div><Image src="/dream-logo.png" alt="DREAM" width={110} height={70} className="h-16 w-24 object-contain"/><p className="mt-3 text-xs leading-6 text-stone-400">DREAM لاستيراد إكسسوارات المحمول<br/>توريد بالجملة للتجار والموزعين.</p></div><div><h3 className="text-sm font-semibold text-white">تسوق</h3><div className="mt-4 grid gap-3 text-xs text-stone-400"><Link href="/products">جميع المنتجات</Link><Link href="/categories">الأقسام</Link><Link href="/offers">العروض التجارية</Link></div></div><div><h3 className="text-sm font-semibold text-white">خدمة العملاء</h3><div className="mt-4 grid gap-3 text-xs text-stone-400"><Link href="/contact">اتصل بنا</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/wholesale-policy">سياسة البيع بالجملة</Link></div></div><div><h3 className="text-sm font-semibold text-white">حساب التاجر</h3><p className="mt-3 text-xs leading-6 text-stone-400">سجّل نشاطك التجاري لمراجعته والوصول إلى الخدمات المتاحة.</p><Link href="/account" className="mt-3 inline-flex text-xs text-[#e8c638]">حسابي <ArrowLeft className="mr-1 h-4 w-4"/></Link></div></div><div className="border-t border-white/10 px-5 py-4 text-center text-[10px] text-stone-500">© 2026 DREAM Mobile Accessories Import. جميع الحقوق محفوظة.</div></footer>
+  </main>;
 }

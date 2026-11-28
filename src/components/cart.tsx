@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ShoppingCart } from 'lucide-react';
 
 export type CartItem = { id: string; name: string; sku: string; quantity: number; minOrder: number };
 const cartKey = 'dream-wholesale-cart-v1';
@@ -25,6 +26,16 @@ export function AddToCartButton({ product }: { product: Omit<CartItem, 'quantity
     setAdded(true); window.setTimeout(() => setAdded(false), 1600);
   }
   return <button type="button" onClick={add} className="mt-3 rounded-full bg-[#e8c638] px-4 py-2 text-xs font-semibold">{added ? 'أضيف إلى السلة' : 'أضف للسلة'}</button>;
+}
+
+export function CartHeaderLink() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const update = () => setCount(readCart().reduce((sum, item) => sum + item.quantity, 0));
+    update(); window.addEventListener('dream-cart-updated', update); window.addEventListener('storage', update);
+    return () => { window.removeEventListener('dream-cart-updated', update); window.removeEventListener('storage', update); };
+  }, []);
+  return <Link href="/cart" aria-label={`سلة المشتريات، ${count} قطعة`} className="relative rounded-full p-2 text-stone-700 hover:bg-stone-100"><ShoppingCart className="h-5 w-5"/>{count > 0 && <span className="absolute -left-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e8c638] px-1 text-[10px] font-bold text-stone-900">{count > 99 ? '99+' : count}</span>}</Link>;
 }
 
 export function CartView({ checkoutHref = false }: { checkoutHref?: boolean }) {
