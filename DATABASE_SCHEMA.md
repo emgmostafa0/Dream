@@ -2,6 +2,13 @@
 
 Migration: `supabase/migrations/0001_dream_core.sql`.
 
+Follow-up migrations added during route repair:
+
+- `20261128144024_customer_scoped_price_read.sql` adds SELECT policies for active price lists and valid prices. Approved customers can read only lists assigned to their business account or tier; owner/admin/finance roles retain access.
+- `20261128145338_transactional_wholesale_order.sql` adds an idempotency key, own-order INSERT policies and the invoker function `public.create_business_order(jsonb, uuid, text)`. It derives prices from Supabase and creates an order with item snapshots atomically.
+
+These follow-up migrations are repository files only. They have not been applied or verified against the hosted project; the local Supabase database is not running. Customer pricing and checkout require both migrations to be applied and tested before use.
+
 ## Tables
 
 | Table | Purpose |
@@ -23,6 +30,6 @@ The migration explicitly revokes default Data API access from `anon` and `authen
 
 ## Important transaction boundary
 
-The initial migration intentionally provides no authenticated INSERT policies on `orders`, `order_items` or `payments`. Checkout must be implemented through a reviewed transactional database function that calculates prices from the approved customer's price list, checks minimum order quantities and inventory, records snapshots and reserves stock atomically. Do not accept line prices or payment confirmations from the browser.
+The initial migration intentionally provides no authenticated INSERT policies on `orders`, `order_items` or `payments`. The follow-up checkout function derives price from an approved customer's price list, checks product minimums, records snapshots and uses an idempotency key. It does not reserve inventory, calculate shipping or discounts, create payment records, or collect payment. Do not accept line prices or payment confirmations from the browser.
 
 Before production, add supplier/purchase, sales invoice, accounting journal, cashbox, expense, employee/permission and notification schemas, plus migration tests and state-transition constraints.

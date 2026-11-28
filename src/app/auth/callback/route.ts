@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   if (code) {
     const result = await supabase.auth.exchangeCodeForSession(code);
     authError = result.error;
-  } else if (tokenHash && (otpType === 'email' || otpType === 'signup')) {
+  } else if (tokenHash && (otpType === 'email' || otpType === 'signup' || otpType === 'recovery')) {
     const result = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType as EmailOtpType });
     authError = result.error;
   } else {
@@ -33,5 +33,9 @@ export async function GET(request: NextRequest) {
     if (!saved.ok) return NextResponse.redirect(new URL('/register?error=save', request.url));
   }
 
+  const next = searchParams.get('next');
+  if (next?.startsWith('/') && !next.startsWith('//') && !next.includes('\\')) return NextResponse.redirect(new URL(next, request.url));
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (profile?.role === 'super_admin' || profile?.role === 'owner' || profile?.role === 'admin') return NextResponse.redirect(new URL('/admin', request.url));
   return NextResponse.redirect(new URL('/account?confirmed=1', request.url));
 }

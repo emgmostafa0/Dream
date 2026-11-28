@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { InstallAppPrompt } from '@/components/install-app-prompt';
+import { AuthProvider } from '@/components/auth-provider';
+import { MobileBottomNav } from '@/components/mobile-bottom-nav';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body>{children}<InstallAppPrompt/></body></html>;
+  return <html lang="ar" dir="rtl"><body><AuthProvider>{children}<MobileBottomNav/></AuthProvider><InstallAppPrompt/></body></html>;
 }

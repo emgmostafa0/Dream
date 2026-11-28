@@ -1,11 +1,52 @@
 import Link from 'next/link';
-import { ArrowLeft, Boxes, ClipboardList, CreditCard, Users } from 'lucide-react';
-import { PageFrame } from '@/components/site';
+import { redirect } from 'next/navigation';
+import { EmptyState, PageFrame } from '@/components/site';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { isAdministrativeRole } from '@/lib/auth/roles';
+
+export const instant = false;
 
 const modules = [
-  [Boxes,'المنتجات والمخزون','الكتالوج والحركات المخزنية','/admin/products'],
-  [ClipboardList,'طلبات الجملة','حالات الطلب ومراجعته','/admin/orders'],
-  [Users,'حسابات التجار','مراجعة طلبات الاعتماد','/admin/customers'],
-  [CreditCard,'المدفوعات','مراجعة التحويلات والإيصالات','/admin/payments'],
-] as const;
-export default function AdminPage() { return <PageFrame title="إدارة DREAM" description="نظرة عامة على وحدات نظام الإدارة. الوصول الفعلي يتطلب تسجيل موظف وتطبيق صلاحيات قاعدة البيانات."><div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">لوحة الإدارة هنا واجهة تأسيسية. لا توجد جلسة مدير أو بيانات تشغيلية مرتبطة حتى الآن؛ لا تعرض هذه الصفحة مؤشرات أو سجلات وهمية.</div><div className="grid gap-4 sm:grid-cols-2">{modules.map(([Icon,title,detail,href])=><Link href={href} key={title} className="group rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-[#d8bc53]"><span className="inline-flex rounded-xl bg-[#f7f2df] p-3 text-[#9b7d15]"><Icon className="h-5 w-5"/></span><h2 className="mt-4 font-semibold">{title}</h2><p className="mt-1 text-sm text-stone-500">{detail}</p><span className="mt-4 inline-flex items-center text-xs text-[#8b7010]">فتح الوحدة <ArrowLeft className="mr-1 h-4 w-4"/></span></Link>)}</div></PageFrame>; }
+  ['dashboard', 'لوحة المؤشرات'], ['products', 'المنتجات'], ['categories', 'الأقسام'], ['customers', 'التجار'], ['customer-approvals', 'طلبات اعتماد التجار'], ['orders', 'الطلبات'], ['payments', 'المدفوعات'], ['inventory', 'المخزون'], ['warehouses', 'المخازن'], ['branches', 'الفروع'], ['audit-logs', 'سجل التدقيق'], ['pricing', 'الأسعار'], ['brands', 'العلامات التجارية'],
+];
+const moduleRoles: Record<string, string[]> = {
+  dashboard: ['owner', 'admin', 'sales', 'warehouse', 'finance', 'support'], products: ['owner', 'admin', 'warehouse'],
+  categories: ['owner', 'admin'], brands: ['owner', 'admin', 'warehouse'], pricing: ['owner', 'admin', 'finance'],
+  customers: ['owner', 'admin', 'sales', 'support'], 'customer-approvals': ['owner', 'admin', 'sales'],
+  orders: ['owner', 'admin', 'sales', 'finance', 'support'], payments: ['owner', 'admin', 'finance'],
+  inventory: ['owner', 'admin', 'warehouse'], warehouses: ['owner', 'admin', 'warehouse'], branches: ['owner', 'admin'],
+  'audit-logs': ['owner', 'admin'],
+};
+
+export default async function AdminPage() {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return <PageFrame title="إدارة DREAM" description="وحدات النظام الإدارية."><EmptyState title="الاتصال غير مكتمل" detail="تحقق من إعداد Supabase." /></PageFrame>;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/account?next=/admin');
+  const { data: profile, error } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (error || !profile) return <PageFrame title="إدارة DREAM" description="وحدات النظام الإدارية."><EmptyState title="تعذر التحقق من الصلاحية" detail="تعذرت قراءة دور الحساب من profiles." /></PageFrame>;
+  if (!isAdministrativeRole(profile.role)) return <PageFrame title="إدارة DREAM" description="وحدات النظام الإدارية."><EmptyState title="لا تملك صلاحية الوصول" detail="هذه الصفحة مخصصة لحسابات الموظفين المصرح لها." /></PageFrame>;
+  const metrics: { label: string; count: number | null; error: boolean }[] = [];
+  if (['super_admin', 'owner', 'admin', 'sales', 'finance', 'support'].includes(profile.role)) {
+    const { count, error: metricError } = await supabase.from('orders').select('id', { count: 'exact', head: true });
+    metrics.push({ label: 'الطلبات', count, error: Boolean(metricError) });
+  }
+  if (['super_admin', 'owner', 'admin', 'sales', 'support'].includes(profile.role)) {
+    const { count, error: metricError } = await supabase.from('business_accounts').select('id', { count: 'exact', head: true });
+    metrics.push({ label: 'التجار', count, error: Boolean(metricError) });
+  }
+  if (['super_admin', 'owner', 'admin', 'sales', 'warehouse', 'finance', 'support'].includes(profile.role)) {
+    const { count, error: metricError } = await supabase.from('products').select('id', { count: 'exact', head: true });
+    metrics.push({ label: 'المنتجات', count, error: Boolean(metricError) });
+  }
+  if (['super_admin', 'owner', 'admin', 'finance'].includes(profile.role)) {
+    const { count, error: metricError } = await supabase.from('payments').select('id', { count: 'exact', head: true });
+    metrics.push({ label: 'المدفوعات', count, error: Boolean(metricError) });
+  }
+  const hasError = metrics.some((result) => result.error);
+  const visibleModules = modules.filter(([path]) => profile.role === 'super_admin' || moduleRoles[path].includes(profile.role));
+  return <PageFrame title="إدارة DREAM" description="مؤشرات مباشرة ووحدات مرتبطة بمخطط قاعدة البيانات الحالي.">
+    {hasError ? <EmptyState title="تعذر تحميل المؤشرات" detail="تعذر أحد استعلامات Supabase؛ تحقق من صلاحيات Data API وRLS." /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{metrics.map(({ label, count }) => <div key={label} className="rounded-2xl border border-stone-200 bg-white p-5"><p className="text-sm text-stone-500">{label}</p><p className="mt-3 text-3xl font-semibold">{count}</p></div>)}</div>}
+    <h2 className="mb-4 mt-8 text-lg font-semibold">وحدات الإدارة</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{visibleModules.map(([path, title]) => <Link key={path} href={path === 'dashboard' ? '/admin' : `/admin/${path}`} className="rounded-2xl border border-stone-200 bg-white p-5 font-medium hover:border-[#d8bc53]">{title}<span className="mt-2 block text-xs font-normal text-stone-500">فتح بيانات الوحدة</span></Link>)}</div>
+  </PageFrame>;
+}
