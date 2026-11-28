@@ -1,69 +1,64 @@
-import Image from "next/image";
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, BadgeCheck, Boxes, Building2, ChevronLeft, Headphones, PackageSearch, ShieldCheck, Truck } from 'lucide-react';
+
+const quickLinks = [
+  { icon: Boxes, title: 'تشكيلة الجملة', detail: 'منتجات مختارة للتجار والموزعين', href: '/products' },
+  { icon: BadgeCheck, title: 'أسعار حسب نشاطك', detail: 'قائمة الأسعار تظهر بعد اعتماد حسابك', href: '/register' },
+  { icon: Truck, title: 'تجهيز موثوق', detail: 'متابعة واضحة من الطلب حتى التسليم', href: '/orders' },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main dir="rtl" className="min-h-screen bg-[#faf9f6] text-[#191813]">
+      <div className="bg-[#17160f] px-5 py-2 text-center text-xs text-[#f4ce43]">منصة DREAM للتجارة بالجملة · البيع للتجار والموزعين</div>
+      <header className="sticky top-0 z-20 border-b border-black/5 bg-[#faf9f6]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 lg:px-8">
+          <Link href="/" aria-label="DREAM الصفحة الرئيسية" className="flex items-center gap-3">
+            <Image src="/dream-logo.png" alt="شعار DREAM" width={76} height={60} className="h-[52px] w-[68px] object-contain" priority />
+            <span className="hidden text-[10px] leading-5 text-stone-500 sm:block">لاستيراد إكسسوارات المحمول<br/><b className="font-medium tracking-wider text-stone-800">WHOLESALE · EST. DREAM</b></span>
+          </Link>
+          <nav className="hidden items-center gap-7 text-sm text-stone-600 md:flex">
+            <Link className="text-stone-950" href="/">الرئيسية</Link><Link href="/products" className="hover:text-black">المنتجات</Link><Link href="/categories" className="hover:text-black">التصنيفات</Link><Link href="/about" className="hover:text-black">عن دريم</Link>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/account" className="hidden rounded-full px-4 py-2 text-sm text-stone-700 hover:bg-stone-100 sm:block">دخول التجار</Link>
+            <Link href="/register" className="rounded-full bg-[#e8c638] px-4 py-2.5 text-xs font-bold text-[#191813] shadow-sm transition hover:bg-[#f1d65b] sm:text-sm">اطلب اعتماد حسابك <ArrowLeft className="mr-1 inline h-4 w-4"/></Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      <section className="relative isolate overflow-hidden bg-[#17160f] text-white">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_28%,rgba(225,188,43,.19),transparent_34%),radial-gradient(ellipse_at_4%_100%,rgba(225,188,43,.08),transparent_38%)]" />
+        <div className="mx-auto grid max-w-7xl items-center gap-7 px-5 py-14 md:grid-cols-[1.2fr_.8fr] md:py-20 lg:px-8 lg:py-24">
+          <div className="max-w-2xl">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e8c638]/30 bg-[#e8c638]/10 px-3 py-1.5 text-xs text-[#f2d45c]"><Building2 className="h-3.5 w-3.5"/> شريكك التجاري في إكسسوارات المحمول</div>
+            <h1 className="text-4xl leading-[1.35] font-semibold tracking-tight sm:text-5xl lg:text-[58px]">تجارة أوضح.<br/><span className="text-[#e8c638]">توريد يعتمد عليه.</span></h1>
+            <p className="mt-5 max-w-lg text-sm leading-7 text-stone-300 sm:text-base">منصة DREAM تجمع تشكيلة إكسسوارات المحمول وخدمات التوريد في مكان واحد، مع تجربة مصممة لتجار الجملة والموزعين.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/register" className="rounded-full bg-[#e8c638] px-6 py-3 text-sm font-bold text-[#17160f] transition hover:bg-[#f1d65b]">ابدأ تسجيل نشاطك <ChevronLeft className="mr-1 inline h-4 w-4"/></Link>
+              <Link href="/products" className="rounded-full border border-white/20 px-6 py-3 text-sm text-white transition hover:bg-white/10">استكشف المنتجات</Link>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs text-stone-400"><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#e8c638]"/> حسابات تجارية معتمدة</span><span className="flex items-center gap-2"><PackageSearch className="h-4 w-4 text-[#e8c638]"/> كتالوج بالجملة</span></div>
+          </div>
+          <div className="relative mx-auto flex aspect-square w-full max-w-[350px] items-center justify-center rounded-[2rem] border border-[#e8c638]/15 bg-gradient-to-br from-[#252218] to-[#17160f] p-8 shadow-[0_30px_100px_rgba(0,0,0,.35)] md:max-w-[390px]">
+            <div className="absolute inset-5 rounded-[1.5rem] border border-white/5"/><div className="absolute right-9 top-8 h-20 w-20 rounded-full bg-[#e8c638]/10 blur-2xl"/>
+            <Image src="/dream-logo.png" alt="شعار DREAM الأسد الذهبي" width={520} height={340} className="relative h-auto w-full max-w-[390px] object-contain" priority />
+            <span className="absolute bottom-5 text-[10px] tracking-[.35em] text-[#d8bc53]/70">DREAM · WHOLESALE PARTNER</span>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
+        <div className="mb-7 flex items-end justify-between"><div><p className="text-xs font-semibold tracking-widest text-[#a58512]">تجربة مصممة لنشاطك</p><h2 className="mt-2 text-2xl font-semibold">كل احتياجات تجارتك في مسار واحد</h2></div><Link href="/about" className="hidden items-center gap-1 text-sm text-stone-500 sm:flex">تعرف على DREAM <ChevronLeft className="h-4 w-4"/></Link></div>
+        <div className="grid gap-4 md:grid-cols-3">{quickLinks.map(({icon: Icon,title,detail,href},i)=><Link href={href} key={title} className="group rounded-2xl border border-stone-200/80 bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#d8bc53]/60 hover:shadow-lg hover:shadow-stone-900/5"><div className="flex items-start justify-between"><span className="rounded-xl bg-[#f7f2df] p-3 text-[#9b7d15]"><Icon className="h-5 w-5"/></span><span className="text-xs text-stone-300">0{i+1}</span></div><h3 className="mt-5 font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-stone-500">{detail}</p><span className="mt-4 inline-flex items-center text-xs font-medium text-[#9b7d15]">اكتشف المزيد <ChevronLeft className="mr-1 h-4 w-4 transition group-hover:-translate-x-1"/></span></Link>)}</div>
+      </section>
+
+      <section className="border-y border-stone-200/70 bg-white"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 md:grid-cols-[1fr_auto] md:items-center lg:px-8"><div><h2 className="text-xl font-semibold">الكتالوج التجاري قيد التجهيز</h2><p className="mt-2 text-sm leading-6 text-stone-500">ستظهر المنتجات والأسعار التجارية بعد ربط قاعدة البيانات وإضافة كتالوج DREAM. سجّل نشاطك ليتمكن فريقنا من مراجعة حسابك.</p></div><Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#17160f] px-5 py-3 text-sm font-medium text-white transition hover:bg-black">سجل كتاجر <ArrowLeft className="h-4 w-4"/></Link></div></section>
+
+      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8"><div className="grid gap-6 rounded-[1.5rem] bg-[#f0ead5] p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-9"><div><p className="text-xs font-semibold tracking-widest text-[#917514]">جاهز للانضمام؟</p><h2 className="mt-2 text-2xl font-semibold">لنبدأ شراكة تجارية ناجحة</h2><p className="mt-2 max-w-xl text-sm leading-6 text-stone-600">أنشئ طلب تسجيل نشاطك التجاري، وسيتمكن فريق DREAM من مراجعته قبل إتاحة الأسعار والطلب.</p></div><Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8c638] px-6 py-3 text-sm font-bold">تسجيل تاجر <ArrowLeft className="h-4 w-4"/></Link></div></section>
+
+      <footer className="bg-[#17160f] text-stone-300"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8"><div><Image src="/dream-logo.png" alt="DREAM" width={110} height={70} className="h-16 w-24 object-contain"/><p className="mt-3 text-xs leading-6 text-stone-400">دريم لاستيراد إكسسوارات المحمول<br/>توريد بالجملة للتجار والموزعين.</p></div><div><h3 className="text-sm font-semibold text-white">تسوق</h3><div className="mt-4 grid gap-3 text-xs text-stone-400"><Link href="/products">جميع المنتجات</Link><Link href="/categories">التصنيفات</Link><Link href="/offers">العروض التجارية</Link></div></div><div><h3 className="text-sm font-semibold text-white">خدمة العملاء</h3><div className="mt-4 grid gap-3 text-xs text-stone-400"><Link href="/contact">اتصل بنا</Link><Link href="/faq">الأسئلة الشائعة</Link><Link href="/wholesale-policy">سياسة البيع بالجملة</Link></div></div><div><h3 className="flex items-center gap-2 text-sm font-semibold text-white"><Headphones className="h-4 w-4 text-[#e8c638]"/> حساب التاجر</h3><p className="mt-3 text-xs leading-6 text-stone-400">تحتاج إلى مساعدة في التسجيل أو متابعة طلبك؟ تواصل مع فريق DREAM.</p><Link href="/account" className="mt-3 inline-flex text-xs text-[#e8c638]">دخول التجار <ArrowLeft className="mr-1 h-4 w-4"/></Link></div></div><div className="border-t border-white/10 px-5 py-4 text-center text-[10px] text-stone-500">© 2026 DREAM Mobile Accessories Import. جميع الحقوق محفوظة.</div></footer>
+    </main>
   );
 }

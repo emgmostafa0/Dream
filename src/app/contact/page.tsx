@@ -1,0 +1,2 @@
+import { PageFrame } from '@/components/site';
+export default function ContactPage() { return <PageFrame title="اتصل بنا" description="يسعد فريق DREAM بمساعدة التجار والموزعين."><div className="rounded-2xl border border-stone-200 bg-white p-6 text-sm leading-7 text-stone-600"><p>قنوات التواصل الرسمية غير مضافة بعد. أضف رقم الهاتف والبريد وعنوان الشركة إلى إعدادات المشروع قبل النشر حتى يتمكن العملاء من التواصل مع فريق DREAM.</p><p className="mt-4 text-xs text-amber-800">لا توجد قناة مراسلة مفعلة حاليًا.</p></div></PageFrame>; }
