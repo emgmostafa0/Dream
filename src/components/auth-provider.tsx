@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { AuthError, Session, User } from '@supabase/supabase-js';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
-import { isAdministrativeRole, permissionsFor } from '@/lib/auth/roles';
+import { accountTypeForRole, isAdministrativeRole, permissionsFor } from '@/lib/auth/roles';
 
 type Profile = { id: string; full_name: string; phone: string | null; role: string };
 type AuthContextValue = {
@@ -11,9 +11,11 @@ type AuthContextValue = {
   session: Session | null;
   profile: Profile | null;
   role: string | null;
+  accountType: string;
   permissions: string[];
   isAuthenticated: boolean;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: AuthError | null; role: string | null }>;
   signUp: (email: string, password: string, metadata?: Record<string, unknown>) => Promise<{ error: AuthError | null; user: User | null }>;
@@ -104,9 +106,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     profile,
     role,
+    accountType: accountTypeForRole(role),
     permissions: permissionsFor(role),
     isAuthenticated: Boolean(session?.user),
     isAdmin: isAdministrativeRole(role),
+    isSuperAdmin: role === 'super_admin',
     isLoading,
     signIn,
     signUp,

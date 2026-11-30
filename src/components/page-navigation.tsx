@@ -7,8 +7,8 @@ import { ArrowRight, ChevronLeft } from 'lucide-react';
 
 const HISTORY_KEY = 'dream-admin-route-history-v1';
 const labels: Record<string, string> = {
-  products: 'المنتجات', new: 'إضافة', categories: 'الأقسام', brands: 'العلامات التجارية', pricing: 'الأسعار',
-  customers: 'العملاء', 'customer-approvals': 'اعتماد التجار', orders: 'الطلبات', payments: 'المدفوعات',
+  products: 'المنتجات', new: 'إضافة', categories: 'الأقسام', brands: 'العلامات التجارية',
+  customers: 'العملاء', orders: 'الطلبات', payments: 'المدفوعات',
   inventory: 'المخزون', warehouses: 'المخازن', branches: 'الفروع', 'audit-logs': 'سجل العمليات', dashboard: 'لوحة الإدارة',
 };
 

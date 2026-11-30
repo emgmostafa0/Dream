@@ -24,10 +24,10 @@ export function LoginForm({ next }: { next: string }) {
       setBusy(false);
       return;
     }
-    const { error, role } = result;
+    const { error } = result;
     if (error) { setMessage('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور أو أكمل تأكيد البريد.'); setBusy(false); return; }
     const safeNext = next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/account';
-    router.replace(role === 'super_admin' || role === 'owner' || role === 'admin' ? '/admin' : safeNext);
+    router.replace(safeNext !== '/account' ? safeNext : '/account/profile');
     router.refresh();
   }
   return <div className="grid gap-3"><GoogleAuthButton next={next}/><div className="flex items-center gap-3 text-xs text-stone-400"><span className="h-px flex-1 bg-stone-200"/>أو بالبريد الإلكتروني<span className="h-px flex-1 bg-stone-200"/></div><form onSubmit={submit} className="grid gap-3 rounded-2xl border border-stone-200 bg-white p-5">

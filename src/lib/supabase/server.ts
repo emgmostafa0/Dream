@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { retryingSupabaseFetch } from '@/lib/supabase/retrying-fetch';
 
 export async function createSupabaseServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -7,6 +8,7 @@ export async function createSupabaseServerClient() {
   if (!url || !key) return null;
   const cookieStore = await cookies();
   return createServerClient(url, key, {
+    global: { fetch: retryingSupabaseFetch },
     cookies: {
       getAll() { return cookieStore.getAll(); },
       setAll(cookiesToSet) {

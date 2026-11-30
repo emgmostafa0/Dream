@@ -31,7 +31,7 @@ export function MobileBottomNav() {
     { href: '/categories', label: 'الأقسام', icon: Boxes, active: pathname.startsWith('/categories') },
     { href: '/products', label: 'بحث', icon: Search, active: pathname.startsWith('/products') || pathname.startsWith('/search') },
     { href: '/account/orders', label: 'طلباتي', icon: ShoppingBag, active: pathname.startsWith('/account/orders') || pathname === '/orders' },
-    { href: '/account', label: 'حسابي', icon: UserRound, active: pathname === '/account' || pathname.startsWith('/account/profile') },
+    { href: '/account/profile', label: 'حسابي', icon: UserRound, active: pathname === '/account/profile' },
   ];
   return <nav aria-label="التنقل الرئيسي للهاتف" className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 shadow-[0_-8px_28px_rgba(20,18,10,.08)] backdrop-blur sm:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
     {cartCount > 0 && <Link href="/cart" aria-label={`السلة، ${cartCount} منتج`} className="absolute -top-12 left-4 flex h-10 items-center gap-2 rounded-full bg-[#17160f] px-3 text-xs text-white shadow-lg"><ShoppingBasket className="h-4 w-4 text-[#e8c638]"/><span>السلة</span><span className="rounded-full bg-[#e8c638] px-1.5 py-0.5 font-bold text-stone-900">{cartCount > 99 ? '99+' : cartCount}</span></Link>}

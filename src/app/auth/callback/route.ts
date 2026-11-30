@@ -1,7 +1,7 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { saveBusinessRegistration } from '@/lib/business-registration';
+import { ensureBusinessAccount } from '@/lib/business-registration';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export async function GET(request: NextRequest) {
@@ -35,7 +35,8 @@ export async function GET(request: NextRequest) {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) return NextResponse.redirect(new URL('/register?error=confirmation', request.url));
 
-  const { data: profile } = await supabase.from('profiles').select('id,role').eq('id', user.id).maybeSingle();
+  const { data: profile, error: profileLookupError } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle();
+  if (profileLookupError) return NextResponse.redirect(new URL('/account?error=profile', request.url));
   if (!profile) {
     const admin = createSupabaseAdminClient();
     if (!admin) return NextResponse.redirect(new URL('/account?error=profile', request.url));
@@ -48,13 +49,10 @@ export async function GET(request: NextRequest) {
     if (profileError) return NextResponse.redirect(new URL('/account?error=profile', request.url));
   }
 
-  if (user.user_metadata?.business_name) {
-    const saved = await saveBusinessRegistration(supabase, user);
-    if (!saved.ok) return NextResponse.redirect(new URL('/register?error=save', request.url));
-  }
+  const account = await ensureBusinessAccount(supabase, user);
+  if (!account.ok) return NextResponse.redirect(new URL('/account?error=profile', request.url));
 
   if (safeNext !== '/account') return NextResponse.redirect(new URL(safeNext, request.url));
-  const { data: finalProfile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  if (finalProfile?.role === 'super_admin' || finalProfile?.role === 'owner' || finalProfile?.role === 'admin') return NextResponse.redirect(new URL('/admin', request.url));
-  return NextResponse.redirect(new URL('/account?confirmed=1', request.url));
+  const feedback = tokenHash ? 'confirmed=1' : 'signedin=1';
+  return NextResponse.redirect(new URL(`/account?${feedback}`, request.url));
 }

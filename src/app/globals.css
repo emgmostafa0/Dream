@@ -7,3 +7,22 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--background); color: var(--foreground); font-family: Tahoma, Arial, sans-serif; }
 a { text-decoration: none; }
 ::selection { background: #ead46a; color: #17160f; }
+
+@keyframes dream-welcome-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes dream-welcome-copy-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dream-welcome-panel { animation: dream-welcome-enter .65s cubic-bezier(.2,.75,.25,1) both; }
+.dream-welcome-text { animation: dream-welcome-copy-enter .65s .12s ease-out both; }
+.dream-welcome-cta { animation: dream-welcome-copy-enter .65s .22s ease-out both; }
+.dream-welcome-leaving { pointer-events: none; opacity: 0; transition: opacity .32s ease; }
+.dream-welcome-leaving .dream-welcome-panel { transform: translateY(-5px) scale(.99); transition: transform .32s ease; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .dream-welcome-panel, .dream-welcome-text, .dream-welcome-cta { animation: none; }
+  .dream-welcome-leaving, .dream-welcome-leaving .dream-welcome-panel { transition: none; }
+}
